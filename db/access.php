@@ -37,13 +37,41 @@ $capabilities = [
             'manager' => CAP_ALLOW,
             ],
     ],
-    // Ability to see the learning path you have been assigned.
+    // Ability to see the learning path you have been assigned: the participant's view (view_mode)
+    // and the participant's side of local_adele's web services (cohort::require_view). It writes
+    // nothing and lets nobody publish content to others, so it carries no RISK_XSS (local_adele
+    // #21: core_defaultuserrole flagged the default user role for it). RISK_PERSONAL: depending on
+    // the activity's userlist setting, the view shows the names and progress of the learners of
+    // one's own group (get_group_overview).
     'mod/adele:readinstance' => [
-      'riskbitmask' => RISK_XSS,
+      'riskbitmask' => RISK_PERSONAL,
       'captype' => 'view',
       'contextlevel' => CONTEXT_COURSE,
       'archetypes' => [
           'user' => CAP_ALLOW,
       ],
+    ],
+    // Enrol oneself into a node course from the teacher view, where the
+    // activity's mode offers it (local_adele #600, TP4).
+    'mod/adele:enrolinnodecourses' => [
+        'riskbitmask' => RISK_PERSONAL,
+        'captype' => 'write',
+        'contextlevel' => CONTEXT_MODULE,
+        'archetypes' => [
+            'editingteacher' => CAP_ALLOW,
+            'teacher' => CAP_ALLOW,
+            'manager' => CAP_ALLOW,
+        ],
+    ],
+    // Under the site policy "delegation": choose a teacher enrolment mode for
+    // an activity without rights in all of its node courses (local_adele #600).
+    'mod/adele:delegatecourseaccess' => [
+        'riskbitmask' => RISK_CONFIG | RISK_MANAGETRUST,
+        'captype' => 'write',
+        'contextlevel' => CONTEXT_MODULE,
+        'archetypes' => [
+            'editingteacher' => CAP_ALLOW,
+            'manager' => CAP_ALLOW,
+        ],
     ],
 ];
